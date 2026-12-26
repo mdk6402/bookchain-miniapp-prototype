@@ -1,0 +1,92 @@
+<view class="page import-page clean-page">
+  <view class="title">从培养计划导入课程</view>
+  <view class="card">
+    <view class="section-title">使用自己的专业方案</view>
+    <view class="helper">上传教务系统的培养计划截图，自动整理四年课程和学习画像。</view>
+    <button class="primary-btn compact" disabled="{{isRecognizing}}" bindtap="openUpload">{{draft.customPlan?'上传新计划':'上传培养计划截图'}}</button>
+    <button wx:if="{{draft.customPlan}}" class="secondary-btn compact" disabled="{{isRecognizing}}" data-edit="yes" bindtap="openUpload">补图或修正已识别计划</button>
+  </view>
+  <view class="card">
+    <picker range="{{versions}}" value="{{versionIndex}}" data-field="version" bindchange="changePlan" disabled="{{isRecognizing}}">
+      <view class="row choice"><text>当前方案</text><text class="green">{{draft.track==='custom'?draft.major+' · 已上传':versions[versionIndex]}} ⌄</text></view>
+    </picker>
+    <picker mode="date" fields="year" value="{{draft.year}}" data-field="year" bindchange="changePlan" disabled="{{isRecognizing}}">
+      <view class="row choice"><text>入学年份</text><text class="green">{{draft.year || '请选择'}} ⌄</text></view>
+    </picker>
+    <picker range="{{termLabels}}" value="{{termIndex}}" data-field="term" bindchange="changePlan" disabled="{{isRecognizing}}">
+      <view class="row choice"><text>当前学期</text><text class="green">{{termLabels[termIndex]}} ⌄</text></view>
+    </picker>
+    <text class="helper block" wx:if="{{draft.track==='custom'}}">来自你的培养计划 · {{preview.total}} 条。仅明确为必修的课程支持批量加入。保存后可在「我的」查看四年计划。</text>
+    <text class="helper block" wx:elif="{{draft.track}}">按入学年推算，可手动调整。方案来自 7 张截图，未标适用年级，请核对后保存。四年 {{preview.total}} 门含备选课，完整计划可在「我的」查看。</text>
+    <text class="helper block" wx:else>可直接手填或用截图补充课程。切换方案会保留已加入的课程，请自行核对。</text>
+  </view>
+  <block wx:if="{{draft.track}}">
+    <view class="row section-label"><text class="eyebrow">02　本期计划 · {{candidates.length}} 门</text><text class="muted">已加入 {{preview.matched}} 门</text></view>
+    <view class="card plan-list">
+      <button class="secondary-btn" disabled="{{!canAdd || isRecognizing}}" bindtap="selectPlan">{{draft.track==='custom'?'一键加入已识别的必修课':'一键加入常规课程'}}</button>
+      <text class="helper block">点课程逐门调整，批量操作会跳过选修和已修课程。保存时确认实际选课。</text>
+      <view class="choice row" wx:for="{{candidates}}" wx:key="code" data-code="{{item.code}}" bindtap="selectPlan">
+        <view class="course-name">{{item.name}}
+          <view class="helper">{{item.displayCode}} · {{item.kind}}{{item.completed?' · 已修':''}}</view>
+        </view>
+        <text class="check {{item.selected?'picked':''}}">{{item.selected?'✓ 已加入':'＋ 加入'}}</text>
+      </view>
+    </view>
+  </block>
+  <view class="card portrait">
+    <view class="section-title">学习画像预览</view>
+    <view>{{preview.title}}</view>
+    <view class="lookahead">{{custom?"本机教材目录":"教材数据为模拟样例"}} · 按当前勾选预估</view>
+    <view class="metrics">本期 {{preview.confirmed}} 门　已填节次 {{preview.timed}} 门　缺书 {{preview.missing}} 版</view>
+    <view wx:if="{{preview.nextTerm}}" class="lookahead">{{preview.nextTerm}}预告 · {{preview.preview}}</view>
+    <view class="lookahead">仅保存在本机。计划预告不计入购书清单。</view>
+  </view>
+  <view class="row section-label"><text class="eyebrow">{{draft.track?'03　':''}}核对课程与节次</text><text class="muted">可选补充</text></view>
+  <view class="row tools">
+    <button class="secondary-btn" bindtap="manual" disabled="{{isRecognizing}}">＋ 手填课程</button>
+    <button class="secondary-btn" bindtap="showSupplement">{{supplemental?'收起补充入口':'用课表截图补充'}}</button>
+  </view>
+  <block wx:if="{{supplemental || isRecognizing}}">
+  <view class="card">
+    <view class="section-title">课表截图 · 补充节次和计划外课程</view>
+    <text class="helper block">可跳过。选择后会通过云函数将表头、时间栏和课程裁片发至 DeepSeek 识别。请先遮住姓名、学号等个人信息。</text>
+    <button class="secondary-btn compact" bindtap="chooseImage" disabled="{{isRecognizing}}">{{isRecognizing ? '正在识别…' : '选择多张截图 / 拍摄'}}</button>
+    <text class="helper block">每次最多 9 张。请核对新增课程与变更的节次。</text>
+    <view class="image-grid" wx:if="{{images.length}}">
+      <view class="image-entry" wx:for="{{images}}" wx:key="id">
+        <image class="thumbnail" src="{{item.path}}" mode="aspectFill" data-index="{{index}}" bindtap="previewImage" />
+        <text class="image-status">{{item.day}}</text>
+        <text class="image-status">{{item.status}}</text>
+        <text wx:if="{{item.retryable && !isRecognizing}}" class="retry" data-index="{{index}}" bindtap="retryImage">重试</text>
+      </view>
+    </view>
+    <text class="error block" wx:if="{{recognizeError}}">{{recognizeError}}</text>
+    <text class="helper block" wx:if="{{isRecognizing}}">{{progress}}</text>
+  </view>
+
+  <view wx:if="{{!courses.length && !isRecognizing}}" class="card">
+    <view class="muted">空课表可载入模拟课程，确认保存后生效</view>
+    <button size="mini" bindtap="sample" data-year="2025">2025 · 四册</button>
+    <button size="mini" bindtap="sample" data-year="2026">2026 · 核验</button>
+  </view>
+  </block>
+  <view class="section-title section-label">本期清单（{{courses.length}}）</view>
+  <view class="card course-list" wx:if="{{courses.length}}">
+    <view class="course-item" wx:for="{{courses}}" wx:key="id">
+      <view class="row"><text class="course-name" data-id="{{item.id}}" data-field="name" bindtap="editCourse">{{item.name}}</text><text class="remove" data-id="{{item.id}}" bindtap="removeCourse">移除</text></view>
+      <view class="helper">{{item.origin || '已保存'}} {{item.displayPlanCode || item.planCode}}</view>
+      <view class="chips">
+        <text data-id="{{item.id}}" bindtap="section">教学班 {{item.section || '＋'}}</text>
+        <text data-id="{{item.id}}" data-field="code" bindtap="details">课程序号 {{item.code || '＋'}}</text>
+        <text data-id="{{item.id}}" data-field="teacher" bindtap="details">教师 {{item.teacher || '＋'}}</text>
+      </view>
+      <text class="course-meta" data-id="{{item.id}}" data-field="slots" bindtap="editCourse">{{item.slots || '尚未填写上课节次'}}　点击可修改</text>
+      <text wx:if="{{item.previousSlots}}" class="course-meta">更新前　{{item.previousSlots}}</text>
+      <text wx:if="{{item.ambiguous}}" class="error block">同名课程存在多条记录或课程序号不一致，请核对后保留正确记录。</text>
+      <text wx:elif="{{item.review}}" class="error block">节次需要核对，请点击修改。</text>
+      <text wx:if="{{item.repeatedDayReview}}" class="error block">同一课程在不同星期出现相同节次，请核对是否串列。</text>
+    </view>
+  </view>
+  <view class="empty card" wx:else>尚未选择课程。可以先保存培养计划，稍后确认选课。</view>
+  <button class="primary-btn save" bindtap="saveCourses" disabled="{{isRecognizing}}">{{courses.length?'确认选课并保存画像':'仅保存计划与画像'}}</button>
+</view>

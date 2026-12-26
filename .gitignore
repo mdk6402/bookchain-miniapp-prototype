@@ -1,0 +1,5 @@
+project.private.config.json
+devtools-check.png
+node_modules/
+.env
+.env.*

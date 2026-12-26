@@ -1,0 +1,9 @@
+.hint { display: block; margin-top: 10rpx; color: #66746a; font-size: 23rpx; line-height: 1.5; }
+.canvas-wrap { margin-top: 18rpx; display: flex; justify-content: center; background: #e8eee8; border-radius: 14rpx; overflow: hidden; }
+.canvas { display: block; }
+.settings { padding: 18rpx 24rpx; }
+.setting { min-height: 56rpx; font-size: 25rpx; }
+.choice { color: #17865b; font-size: 25rpx; }
+.auto-action { flex-shrink: 0; margin-left: 12rpx; }
+.next { margin-top: 24rpx; }
+.error { color: #b64736; font-size: 24rpx; }

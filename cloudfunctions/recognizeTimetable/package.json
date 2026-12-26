@@ -1,0 +1,7 @@
+{
+  "name": "recognize-timetable",
+  "version": "1.0.0",
+  "description": "Extract courses from timetable screenshots with DeepSeek Vision",
+  "main": "index.js",
+  "dependencies": {}
+}

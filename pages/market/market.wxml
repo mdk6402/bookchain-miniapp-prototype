@@ -1,0 +1,57 @@
+<view class="page clean-page">
+  <view class="title">找教材</view>
+  <navigator class="card row" url="/pages/handover/handover"><text class="section-title">预约与现场交接</text><text class="green">本地演练 ›</text></navigator>
+  <view class="search-box"><input value="{{search}}" data-field="search" bindinput="input" placeholder="搜索书名、课程、作者或 ISBN"/></view>
+  <view class="card">
+    <view class="row panel-heading" data-field="showConditions" bindtap="togglePanel"><text class="section-title">购书条件</text><text class="panel-link">{{showConditions?'收起':'展开'}} ⌄</text></view>
+    <block wx:if="{{showConditions}}">
+    <view class="row"><view>总预算 / 元<input type="digit" value="{{budget}}" data-field="budget" bindinput="input"/></view>
+    <view>最多多付 / 元<input type="digit" value="{{extra}}" data-field="extra" bindinput="input"/></view></view>
+    <picker range="{{labels}}" value="{{grade-1}}" bindchange="grade">最低品相　{{labels[grade-1]}} ⌄</picker>
+    <view class="row"><picker mode="date" value="{{from}}" data-field="from" bindchange="input">{{from}}</picker>至<picker mode="date" value="{{to}}" data-field="to" bindchange="input">{{to}}</picker></view>
+    <view class="muted">本机模拟日期，毕业身份的截止日同时用作离校日。</view>
+    <button class="primary-btn" bindtap="apply">应用条件并比较</button>
+    </block>
+  </view>
+  <view class="card">
+    <view class="row panel-heading" data-field="showWants" bindtap="togglePanel"><text class="section-title">手动求书</text><text class="panel-link">{{showWants?'收起':'展开'}} ⌄</text></view>
+    <block wx:if="{{showWants}}">
+    <input value="{{code}}" data-field="code" bindinput="input" placeholder="输入 13 位 ISBN"/>
+    <text class="action" bindtap="want">登记 / 撤回</text>
+    <view wx:for="{{p.wants}}" wx:key="*this">{{item}} <text class="action" data-id="{{item}}" bindtap="want">撤回</text></view>
+    <view class="row" wx:if="{{p.wants.length}}">公开上述求书与条件<switch checked="{{p.public}}" bindchange="share"/></view>
+    <view class="muted">课表缺书仅本人可见。新增手动求书后需重新选择公开。</view>
+    </block>
+  </view>
+  <view wx:if="{{count}}">
+    <view class="card {{index===1?'hero':''}}" wx:for="{{plans}}" wx:key="label">
+      <view class="section-title">{{item.label}}　¥{{item.total/100}}　{{item.delta?'多付 '+item.delta+' 元':''}}</view>
+      <view>覆盖 {{item.items.length}} / {{count}} · {{item.sellers}} 位卖家 · 预计 {{item.meetings.length}} 次约见</view>
+      <view class="muted">其中单册 {{item.singles}} 次 · {{exact?'枚举比较':'近似比较'}} · 同版且日期、品相符合</view>
+      <view class="entry" wx:for="{{item.items}}" wx:for-item="b" wx:key="id">{{b.title}} · {{b.owner}} · ¥{{b.price/100}}
+        <text class="action" data-id="{{b.id}}" bindtap="lock">{{b.locked?'释放':'模拟预留'}} {{b.id}}</text>
+      </view>
+      <view class="muted" wx:for="{{item.meetings}}" wx:for-item="m" wx:key="index">{{m.owner}} · {{m.day}} · {{m.location}} · {{m.books}}</view>
+      <text wx:if="{{index===1 && item.items.length}}" class="action" bindtap="rehearse">用这组书演练预约和交接 ›</text>
+    </view>
+    <view class="warn" wx:if="{{missing.length}}">缺口（缺货或预算不足） {{missing}}</view>
+  </view>
+  <view wx:else class="card">还没有缺书。可手动登记，或在「我的」切换小林体验四册对照。</view>
+  <view class="card" wx:if="{{hits.length}}">
+    <view class="section-title">兴趣推荐 · {{p.tag}}</view>
+    <view wx:for="{{hits}}" wx:key="id">{{item.title}} · {{item.id}} · ¥{{item.price/100}}</view>
+  </view>
+  <view class="card">
+    <view class="section-title">教材书源</view>
+    <text class="action" bindtap="toggle">{{only?'显示全部书源':'仅看书单可约实物'}}</text>
+    <view wx:if="{{!shown.length}}" class="muted">没有符合条件的书源</view>
+    <view class="entry" wx:for="{{shown}}" wx:key="id">
+      <view class="section-title">{{item.title}}　¥{{item.price/100}}</view>
+      <view>{{item.id}} · {{item.owner}} · {{item.condition}} · {{item.complete?"附件齐全":"附件待核对"}} · {{item.available?'可约':(item.status==='待补交接期'?item.status:'条件不符')}}</view>
+      <view class="muted">{{item.isbn}} · {{item.location}} · {{item.from}} 至 {{item.to}}</view>
+      <view class="muted">{{item.quote}}</view>
+      <text class="action" data-id="{{item.isbn}}" bindtap="want">{{item.wanted?'撤回求书':'加入手动求书'}}</text>
+      <text wx:if="{{item.available && item.needed}}" class="action" data-id="{{item.id}}" bindtap="lock">{{item.heldBy?'释放':'逐本模拟预留'}}</text>
+    </view>
+  </view>
+</view>

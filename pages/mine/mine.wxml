@@ -1,0 +1,78 @@
+<view class="page clean-page mine-page">
+  <view class="title">课程与书架</view>
+  <navigator class="card row" url="/pages/handover/handover"><text>预约与现场交接</text><text class="green">本地演练 ›</text></navigator>
+  <view class="card">
+    <picker range="{{users}}" bindchange="user">切换身份　{{p.user}} ⌄</picker>
+    <view class="section-title">学习画像 · 本机保存</view>
+    <view class="green">{{profile.title}}</view>
+    <view wx:if="{{p.track}}">
+      <view class="muted">{{profile.version}} · 共 {{profile.total}} 门含备选</view>
+      <view>本期计划 {{profile.planned}} 门，已选其中 {{profile.matched}} 门</view>
+      <view>另加 {{profile.extra}} 门 · 已填节次 {{profile.timed}} 门 · 已修标记 {{profile.done}} 门</view>
+      <view>{{custom?"":"模拟目录 · "}}教材已持有 {{profile.held}} 版 · 缺书 {{profile.missing}} 版</view>
+      <view wx:if="{{profile.nextTerm}}" class="forecast">
+        <view class="green">{{profile.nextTerm}}预告 · 仅供关注</view>
+        {{profile.preview}}
+        <view class="muted">按计划排除已修，★ 为已关注课程。未选课不计入缺书。</view>
+      </view>
+    </view>
+    <text class="pill" wx:for="{{profile.tags}}" wx:key="*this">{{item}}</text>
+    <view><navigator class="action" url="/pages/import/import">{{p.track?'调整培养计划与学期':'导入培养计划'}} ›</navigator>
+      <text class="action warn" bindtap="clearProfile">清除画像</text>
+    </view>
+    <block wx:if="{{!p.track}}">
+    专业<input data-field="major" value="{{p.major}}" placeholder="填写专业" bindblur="change"/>
+    <block wx:if="{{!p.bound}}">入学年<input type="number" maxlength="4" data-field="year" value="{{p.year}}" placeholder="如 2025" bindblur="change"/></block></block>
+    <view class="row">毕业整理<switch data-field="graduate" checked="{{p.graduate}}" bindchange="change"/></view>
+    <picker wx:if="{{p.graduate}}" mode="date" value="{{p.to}}" data-field="to" bindchange="change">最迟离校日　{{p.to}} ⌄</picker>
+    <view class="row">兴趣推荐<switch data-field="interest" checked="{{p.interest}}" bindchange="change"/></view>
+    <input data-field="tag" value="{{p.tag}}" placeholder="兴趣关键词，可清空" bindblur="change"/>
+  </view>
+  <view class="card">
+    <view class="section-title">已确认课表 · {{list.length}} 门</view>
+    <navigator class="action" url="/pages/import/import">选课 / 补节次 / 修改教学班</navigator>
+    <text class="action warn" bindtap="clear">删除课表</text>
+    <view class="muted">{{custom?'本机导入目录':'模拟教材目录，仅演示'}} · 缺书 {{missing.length}} · 待核验 {{review.length}}</view>
+    <view class="entry" wx:for="{{resolved}}" wx:key="isbn">
+      {{item.title}} · {{item.held?'已持有':'缺书'}}
+      <view class="muted">{{item.isbn}} · {{item.names}}</view>
+      <text class="action" data-id="{{item.isbn}}" data-field="shelf" bindtap="toggle">{{item.held?'移出书架':'登记持有'}}</text>
+    </view>
+    <view class="entry" wx:for="{{review}}" wx:key="index">
+      {{item.name}} <text class="warn">待核验 · {{item.reason}}</text>
+      <view class="muted">{{item.options}}</view>
+    </view>
+    <navigator class="action" open-type="switchTab" url="/pages/market/market">按缺书找教材 ›</navigator>
+  </view>
+  <view class="card">
+    <view class="section-title">我的书架 · {{shelf.length}} 版</view>
+    <view wx:for="{{shelf}}" wx:key="id">{{item.title}} · {{item.id}} <text class="action" data-id="{{item.id}}" data-field="shelf" bindtap="toggle">移除</text></view>
+    <input placeholder="13 位 ISBN" data-field="manualId" value="{{manualId}}" bindinput="input"/>
+    <text class="action" data-field="shelf" bindtap="toggle">登记 / 取消持有</text>
+    <view class="muted">本期或后续可能使用，建议保留并复核版本</view>{{keep.length?keep:'暂无'}}
+    <navigator class="action" open-type="switchTab" url="/pages/publish/publish">{{p.graduate?'毕业整理':'发布闲置'}} ›</navigator>
+  </view>
+  <view class="card" wx:if="{{groups.length}}">
+    <view class="row panel-heading" data-field="showPlan" bindtap="togglePanel"><text class="section-title">八学期与暑期实践</text><text class="panel-link">{{showPlan?'收起':'展开'}} ⌄</text></view>
+    <block wx:if="{{showPlan}}">
+    <view class="muted">已修标记用于排除后续预告和批量导入。关注不会自动求书。</view>
+    <view class="entry" wx:for="{{groups}}" wx:key="term">
+      <view class="green">{{item.term}} {{item.term===p.term?'· 当前':''}}</view>
+      <view class="course-line" wx:for="{{item.courses}}" wx:for-item="c" wx:key="code">
+        <view>{{c.name}} <text class="muted">{{c.kind || c.group}} · {{c.displayCode}}</text></view>
+        <text class="action" data-id="{{c.name}}" data-field="follow" bindtap="toggle">{{c.followed?'★ 已关注':'关注'}}</text>
+        <text class="action" data-id="{{c.code}}" data-field="completed" bindtap="toggle">{{c.completed?'✓ 已修':'标记已修'}}</text>
+      </view>
+    </view>
+    已关注　{{p.follow}}
+    </block>
+  </view>
+  <view class="card">
+    <view class="row panel-heading" data-field="showCatalog" bindtap="togglePanel"><text class="section-title">更新本机教材目录</text><text class="panel-link">{{showCatalog?'收起':'展开'}} ⌄</text></view>
+    <block wx:if="{{showCatalog}}">
+    <view class="muted">所有模拟身份共用。粘贴逗号分隔表，首行为课程,教学班,ISBN,书名版册,来源。通用班填 *，来源填本期或历史。</view>
+    <textarea maxlength="-1" value="{{table}}" data-field="table" bindinput="input" placeholder="粘贴含表头的 CSV"/>
+    <text class="action" bindtap="catalog">替换目录</text><text class="action" data-reset="yes" bindtap="catalog">恢复模拟目录</text>
+    </block>
+  </view>
+</view>

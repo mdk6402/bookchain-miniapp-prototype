@@ -1,0 +1,75 @@
+<view wx:if="{{v}}" class="page clean-page flow">
+  <view wx:if="{{!v.publicOnly}}" class="row"><picker range="{{scenes}}" bindchange="select" class="section-title">{{v.kind}} ⌄</picker>
+    <text class="pill">本地模拟　{{v.now}}</text><text class="action" bindtap="reset">重置</text></view>
+  <view class="muted">{{location}} · 模拟时段 {{v.now}} · 退出后重置，不扣款。</view>
+  <view class="card">
+    <view class="row"><text class="section-title">公共找人屏</text><text class="action" data-op="灰度" bindtap="run">{{v.mono?'恢复彩色':'灰度'}}</text></view>
+    <view class="tiles">
+      <view class="tile" wx:for="{{v.cards}}" wx:key="index" style="background:{{item.reason?'#804223':(v.mono?'#303334':item.color)}}">
+        <block wx:if="{{!item.reason}}"><view class="symbol">{{item.shape}}</view><view class="num">{{item.name}} {{item.num}}</view></block>
+        {{item.zone}}<view>{{item.landmark}}{{item.reason}}</view>
+      </view>
+    </view>
+    <view class="muted" wx:if="{{!v.cards.length}}">双方确认后，在约定时段展示主标识</view>
+    <text class="action" data-op="展示" bindtap="run">{{v.publicOnly?'返回演练':'仅展示公共标识'}}</text>
+  </view>
+  <block wx:if="{{!v.publicOnly}}">
+  <view class="tools">
+    <text class="action" data-op="弱网" bindtap="run">{{v.offline?'恢复网络':'模拟弱网'}}</text>
+    <text class="action" data-op="前进" data-value="2" bindtap="run">+2 分钟</text>
+    <text class="action" data-op="前进" data-value="5" bindtap="run">+5 分钟</text>
+    <text class="action" wx:for="{{v.tasks}}" wx:key="label" data-op="跳转" data-value="{{item.time}}" bindtap="run">{{item.label}}</text>
+    <view class="warn" wx:if="{{v.offline}}">弱网中，请按地标与图文编号找人，恢复后双方分别核对。</view>
+    <view class="{{error?'warn':'green'}}">{{message}}</view>
+  </view>
+  <view class="card" wx:if="{{!v.list.length}}">
+    <view class="section-title">逐册预约</view>
+    <view class="entry" wx:for="{{v.rows}}" wx:key="id">
+      <view>{{item.id}} · {{item.copy}}　{{item.buyer}} → {{item.seller}}</view>
+      <view class="muted">{{item.status}}　{{item.until}}</view>
+      <block wx:if="{{item.pending}}">
+        <text class="action" data-op="预约" data-id="{{item.id}}" data-side="seller" data-value="同意" bindtap="run">卖家同意</text>
+        <text class="action" data-op="预约" data-id="{{item.id}}" data-side="seller" data-value="拒绝" bindtap="run">卖家拒绝</text>
+      </block>
+      <text wx:if="{{item.cancel}}" class="action" data-op="预约" data-id="{{item.id}}" data-side="buyer" data-value="取消" bindtap="run">买家取消</text>
+    </view>
+    <text class="action" data-op="前进" data-value="15" bindtap="run">推进 15 分钟</text>
+    <button wx:if="{{v.replacement}}" class="primary-btn" data-op="补选" bindtap="run">B 册缺货，仅补选 {{v.replacement}}</button>
+    <button wx:if="{{v.canSchedule}}" class="primary-btn" data-op="排程" bindtap="run">生成交接表</button>
+  </view>
+  <block wx:if="{{v.active}}">
+    <text wx:for="{{v.list}}" wx:key="id" class="action {{v.index===index?'selected':''}}" data-op="切换" data-value="{{index}}" bindtap="run">{{item.id}} · {{item.when}} {{item.status}}</text>
+    <view class="card">
+      <view class="section-title">{{v.slot}}　{{v.zone}}　v{{v.version}}</view>
+      <view class="green">{{v.notice}}</view>
+      <view class="muted">提醒 {{v.remind}} · 确认截止 {{v.deadline}} · 较早出发 {{v.depart}}</view>
+      <view class="muted">最晚离开 {{v.leave}} · 预留至 {{v.until}}</view>
+      <view>{{v.hint}}</view>
+    </view>
+    <view class="card" wx:for="{{v.panels}}" wx:for-item="panel" wx:key="side">
+      <view class="row"><text class="section-title">{{panel.role}}端</text><text class="pill">{{v.verified?'已核对':panel.state}}</text></view>
+      <view wx:if="{{panel.carry}}" class="muted">{{panel.carry}}</view>
+      <view wx:if="{{v.badge}}" class="badge" style="background:{{v.mono?'#303334':v.badge.color}}">{{v.badge.shape}} {{v.badge.name}} {{v.badge.num}}　|　{{v.badge.suffix}}</view>
+      <view class="code" wx:if="{{panel.code}}">私下出示　{{panel.code}}</view>
+      <view class="entry" wx:for="{{panel.books}}" wx:for-item="book" wx:key="order">
+        <view>{{book.title}}　{{book.status}} {{book.dispute}}</view>
+        <view class="muted">{{book.copy}} / {{book.order}} · {{book.edition}} · {{book.volume}} · {{book.isbn}}</view>
+        <block wx:if="{{book.open}}">
+          <text class="action selected" wx:if="{{!book.accepted}}" data-op="验书" data-side="{{panel.side}}" data-id="{{book.order}}" data-value="收讫" bindtap="run">{{book.buyer?'确认收到':'确认交出'}}</text>
+          <text wx:else class="green">等待对方确认</text>
+          <text class="action" wx:if="{{book.buyer}}" data-op="验书" data-side="{{panel.side}}" data-id="{{book.order}}" data-value="拒收" bindtap="run">版本不符，拒收</text>
+          <text class="action" data-op="验书" data-side="{{panel.side}}" data-id="{{book.order}}" data-value="待处理" bindtap="run">待处理</text>
+        </block>
+      </view>
+      <text class="action {{item.main?'selected':''}}" wx:for="{{panel.buttons}}" wx:key="index" data-op="{{item.op}}" data-side="{{panel.side}}" data-value="{{item.value}}" bindtap="run">{{item.label}}</text>
+      <view class="muted" wx:for="{{panel.chat}}" wx:key="index">{{item}}</view>
+    </view>
+  </block>
+  <view class="card">
+    <view class="section-title">主场次 · {{v.summary}}</view>
+    <view>模拟标价 ¥{{v.total}} · 见面 {{v.met}} 次 · 流转 {{v.sales}} 册</view>
+    <view class="entry" wx:for="{{v.shelves}}" wx:key="role">{{item.role}}书架　{{item.before}} → {{item.after}}</view>
+    <view class="muted" wx:for="{{v.log}}" wx:key="index">{{item}}</view>
+  </view>
+  </block>
+</view>

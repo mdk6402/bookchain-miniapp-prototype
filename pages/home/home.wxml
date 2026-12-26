@@ -1,0 +1,59 @@
+<view class="page home">
+  <view class="intro">
+    <text class="title">我的课表</text>
+  </view>
+  <view class="import-card">
+    <view class="import-copy">
+      <text class="import-title">{{hasPlan?profile.title:'从培养计划开始'}}</text>
+      <text class="import-sub">{{hasPlan?'计划 '+profile.planned+' 门 · 已确认 '+profile.confirmed+' 门':'选择专业、入学年和学期，建立学习画像'}}</text>
+    </view>
+    <button class="import-btn" bindtap="showImport">{{hasPlan?'核对课程':'导入计划'}} ›</button>
+  </view>
+
+  <navigator wx:if="{{hasPlan}}" class="card home-profile" open-type="switchTab" url="/pages/mine/mine">
+    <view class="row"><text class="section-title">我的学习画像</text><text class="green">查看详情 ›</text></view>
+    <view class="muted">{{custom?"":"模拟目录 · "}}缺书 {{profile.missing}} 版 · 待核验 {{profile.review}} 门</view>
+  </navigator>
+  <view class="row schedule-head">
+    <text class="section-title">课程安排</text>
+    <text class="muted">{{courses.length}} 门课程</text>
+  </view>
+  <view wx:if="{{!courses.length}}" class="card empty">
+    <text class="empty-title">尚未确认本期课程</text>
+    <text class="muted">在培养计划中选择实际修读的课程，节次可稍后补充。</text>
+  </view>
+  <block wx:else>
+    <view wx:if="{{unplaced.length}}" class="card unplaced">
+      <text class="section-title">待补节次（{{unplaced.length}}）</text>
+      <text class="muted unplaced-hint">课程已保存，可手填星期和节次，或用课表截图补充。</text>
+      <view class="unplaced-row" wx:for="{{unplaced}}" wx:key="index">
+        <text>{{item.name}}</text><text class="muted">{{item.slots}}</text>
+      </view>
+      <button class="edit-slots" bindtap="showImport">手填或截图补充节次</button>
+    </view>
+    <view class="schedule-card" wx:if="{{courses.length > unplaced.length}}">
+      <view class="schedule-caption">按星期展示 · 左右滑动查看完整课表</view>
+      <scroll-view scroll-x class="schedule-scroll">
+        <view class="schedule">
+          <view class="period-column">
+            <view class="day-head">节次</view>
+            <view class="period-body" style="height:{{gridHeight}}rpx">
+              <view class="period" wx:for="{{periods}}" wx:key="*this">{{item}}</view>
+            </view>
+          </view>
+          <view class="day-column" wx:for="{{days}}" wx:for-item="day" wx:key="label">
+            <view class="day-head">{{day.label}}</view>
+            <view class="day-body" style="height:{{gridHeight}}rpx">
+              <view class="grid-line" wx:for="{{periods}}" wx:key="*this"></view>
+              <view class="course-block color-{{block.color}} {{block.compact ? 'compact-block' : ''}}" wx:for="{{day.blocks}}" wx:for-item="block" wx:key="key" data-key="{{block.key}}" bindtap="showCourse" style="top:{{block.top}}rpx;height:{{block.height}}rpx;left:{{block.left}}%;width:{{block.width}}%">
+                <text class="block-name">{{block.name}}</text>
+                <text class="block-period">{{block.period}}</text>
+                <text class="block-week">{{block.weekText}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+</view>

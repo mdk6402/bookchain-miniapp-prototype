@@ -1,0 +1,12 @@
+.intro { color: #65736a; font-size: 23rpx; margin: 0 2rpx 12rpx; }
+.form-card { padding: 0 22rpx; }
+.field { padding: 18rpx 0; border-bottom: 1rpx solid #e5ebe6; }
+.field.last { border: 0; }
+.label { display: block; color: #394b40; font-size: 25rpx; font-weight: 600; margin-bottom: 8rpx; }
+.required { color: #a45831; }
+.field input { font-size: 25rpx; height: 48rpx; }
+.field.row { display: flex; align-items: center; justify-content: space-between; }
+.field.row .label { margin: 0; }
+.picker-value { color: #596c60; font-size: 24rpx; }
+.price-input { display: flex; align-items: center; gap: 10rpx; color: #176b48; font-weight: 700; }
+.price-input input { flex: 1; color: #24342b; }

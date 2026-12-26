@@ -1,0 +1,7 @@
+.e1 switch { transform: scale(.82); }
+
+.forecast {background:#f2f7f4;border-radius:16rpx;padding:18rpx;margin:14rpx 0;font-size:25rpx}
+.course-line {margin-top:20rpx}
+.e1 .pill {display:inline-block;margin:8rpx 12rpx 0 0}
+.mine-page .pill { display: inline-block; margin: 8rpx 10rpx 0 0; }
+.mine-page input, .mine-page picker { background: #f5f7f5; padding: 12rpx 16rpx; margin: 10rpx 0; border-radius: 10rpx; font-size: 25rpx; }

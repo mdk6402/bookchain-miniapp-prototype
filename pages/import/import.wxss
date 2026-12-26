@@ -1,0 +1,40 @@
+.block { display: block; margin-top: 12rpx; line-height: 1.6; }
+.section-label { display: flex; margin: 30rpx 4rpx 12rpx; }
+.screenshot-note { margin-top: 0; color: #56645b; font-size: 24rpx; line-height: 1.6; }
+.helper { color: #7b827c; font-size: 23rpx; line-height: 1.6; }
+.error { color: #bd513f; font-size: 23rpx; line-height: 1.6; }
+.compact { margin-top: 18rpx; }
+.preview { display: block; width: 100%; margin-top: 18rpx; border-radius: 14rpx; }
+.course-list { padding: 0 24rpx; }
+.course-item { padding: 20rpx 0; border-bottom: 1rpx solid #edf0ed; font-size: 27rpx; }
+.course-item:last-child { border-bottom: 0; }
+.course-name { flex: 1; padding-right: 12rpx; }
+.course-meta { display: block; margin-top: 8rpx; color: #858d87; font-size: 21rpx; line-height: 1.5; }
+.remove { color: #c76b54; font-size: 23rpx; padding: 12rpx; }
+.empty { color: #929a94; font-size: 24rpx; text-align: center; padding: 38rpx 20rpx; }
+.save { margin-top: 30rpx; }
+.image-grid { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 20rpx; }
+.image-entry { width: 190rpx; min-width: 0; }
+.thumbnail { width: 190rpx; height: 130rpx; border-radius: 12rpx; background: #edf2ed; }
+.image-status { display: block; font-size: 21rpx; color: #657268; overflow-wrap: break-word; }
+.retry { display: inline-block; margin-top: 6rpx; color: #17865b; font-size: 23rpx; }
+
+.import-page {font-size:27rpx;line-height:1.55;padding-bottom:60rpx}
+.import-page .helper,.import-page .course-meta {color:#60716a;font-size:24rpx}
+.choice {padding:19rpx 0;border-bottom:1rpx solid #e9efec}
+.choice:last-child {border:0}
+.plan-list {margin-top:14rpx}
+.check,.chips text {display:inline-block;color:#176943;background:#eaf5ee;padding:9rpx 16rpx;border-radius:12rpx;font-size:23rpx}
+.picked {background:#176943;color:white}
+.portrait {background:#12553f;color:white;line-height:1.8}
+.metrics {margin:12rpx 0;font-size:26rpx}
+.lookahead {font-size:23rpx;color:#d4f2de}
+.tools button {width:48%;margin:0;font-size:26rpx}
+.chips text {margin:12rpx 10rpx 4rpx 0}
+
+.import-page .portrait { background: #edf5ef; color: #244333; line-height: 1.55; }
+.import-page .lookahead { color: #526a5a; }
+.import-page .section-label { margin: 22rpx 2rpx 10rpx; }
+.import-page .eyebrow { color: #365c45; font-size: 27rpx; letter-spacing: 0; }
+.import-page .card { padding: 20rpx; }
+.import-page .course-list { padding: 0 20rpx; }

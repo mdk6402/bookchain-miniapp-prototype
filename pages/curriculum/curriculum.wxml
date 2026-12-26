@@ -1,0 +1,62 @@
+<view class="page clean-page">
+  <view class="title">上传培养计划截图</view>
+  <view class="card">
+    <view>请保留课程名称、代码和建议修读学期。长表可分段截取，相邻图片可有重复行。</view>
+    <view class="muted">每批最多 9 张，每张不超过 3 MB。选择后原图会经云函数发送至 DeepSeek 识别。请事先遮住姓名、学号等信息。小程序只在保存时记录课程和画像，不保存原图。</view>
+    <button class="primary-btn" disabled="{{busy}}" bindtap="choose">{{busy?progress:(pages.length || rows.length?'继续添加截图':'选择图片并识别')}}</button>
+    <view class="entry file" wx:for="{{pages}}" wx:key="id">
+      <image src="{{item.path}}" mode="aspectFill" data-path="{{item.path}}" bindtap="preview"/>
+      <view class="result"><view class="{{item.error?'warn':''}}">图 {{item.id}} · {{item.status}}</view>
+        <block wx:if="{{!busy}}">
+          <text class="action" wx:if="{{item.error}}" bindtap="retry" data-id="{{item.id}}">重试</text>
+          <text class="action" bindtap="remove" data-id="{{item.id}}">移除图片</text>
+        </block>
+      </view>
+    </view>
+  </view>
+  <block wx:if="{{!busy}}">
+    <view class="card">
+      <view class="section-title">核对专业和入学年份</view>
+      <view class="muted">图片未注明时请自行填写，学期可在下一步调整。建议先完成补图和重试，再校对。</view>
+      <view wx:if="{{majors.length>1 || years.length>1}}" class="warn">图片信息有差异，请核对 {{majors}} {{years}}</view>
+      <input value="{{major}}" data-field="major" bindinput="meta" placeholder="专业名称" maxlength="60"/>
+      <input value="{{year}}" data-field="year" bindinput="meta" type="number" maxlength="4" placeholder="四位入学年"/>
+    </view>
+    <view class="card hero">
+      <view class="section-title">四年学习画像 · {{rows.length}} 条课程</view>
+      <view>{{major || '专业待填'}}　{{year.length===4?year+' 级':''}}</view>
+      <view class="muted" wx:if="{{stats.raw}}">识别 {{stats.raw}} 行 · 清理名称 {{stats.cleaned}} 行 · 合并重复 {{stats.merged}} 行 · 修正代码 {{stats.corrected}} 门</view>
+      <view class="row years"><view wx:for="{{counts}}" wx:key="index"><view class="muted">第 {{index+1}} 年</view>{{item}} 门</view></view>
+      <view wx:if="{{year.length===4}}">{{current}} · 计划 {{currentCount}} 门</view>
+      <view class="muted">已覆盖 {{regular}} / 8 个常规学期。缺失学期留空，课程数量含选修。</view>
+    </view>
+    <view class="card">
+      <view class="row"><text class="section-title">逐学期核对</text><text class="action" bindtap="edit">＋ 补录课程</text></view>
+      <view class="warn" wx:if="{{pending}}">{{pending}} 条待核对。点橙色课程修正学期或确认跨期记录。</view>
+      <view wx:for="{{groups}}" wx:key="label" wx:for-item="g">
+        <view class="term" wx:if="{{g.term || g.rows.length}}">{{g.label}} · {{g.rows.length}} 门</view>
+        <view class="entry" wx:for="{{g.rows}}" wx:key="id" data-id="{{item.id}}" bindtap="edit">
+          <view class="{{item.conflict || !item.term?'warn':''}}">{{item.name}}　›</view>
+          <view class="muted">{{item.code || '无代码'}} · {{item.kind || '性质待核对'}} · 来源 {{item.sources}}</view>
+          <view class="green" wx:if="{{item.correction}}">已修正 · {{item.correction}}</view>
+          <view class="warn" wx:if="{{item.conflict}}">{{item.reason}}，请核对</view>
+        </view>
+      </view>
+    </view>
+    <button class="primary-btn" bindtap="use" disabled="{{!rows.length || pending>0}}">使用此计划，核对本期选课</button>
+    <view class="muted">返回导入页后，点保存才会更新本机计划和画像。</view>
+  </block>
+  <view class="shade" wx:if="{{editor}}">
+    <scroll-view scroll-y class="sheet">
+      <view class="section-title">核对课程</view>
+      <view class="muted" wx:if="{{editor.originalNames}}">原识别名称　{{editor.originalNames}}</view>
+      <view class="green" wx:if="{{editor.correction}}">{{editor.correction}}</view>
+      <input value="{{editor.name}}" data-field="name" bindinput="field" placeholder="课程名称" maxlength="120"/>
+      <input value="{{editor.code}}" data-field="code" bindinput="field" placeholder="课程代码（可空）"/>
+      <input value="{{editor.kind}}" data-field="kind" bindinput="field" placeholder="必修、选修或模块（可空）"/>
+      <picker range="{{labels}}" data-field="term" bindchange="field"><view>建议学期　{{editor.term || '点击选择'}} ⌄</view></picker>
+      <view class="muted" wx:if="{{editor.rawTerm}}">原识别学期 {{editor.rawTerm}}</view>
+      <view class="row"><text class="action" bindtap="cancel">取消</text><text class="action warn" wx:if="{{editor.id}}" bindtap="apply" data-remove="yes">删除此行</text><text class="action" bindtap="apply">确认</text></view>
+    </scroll-view>
+  </view>
+</view>

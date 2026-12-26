@@ -1,0 +1,37 @@
+<view class="page clean-page">
+  <text class="title">发布闲置教材</text>
+  <view class="intro">本机演示 · {{p.user}}</view>
+  <view class="card">
+    <view class="section-title">{{p.graduate?'毕业整理 · 离校 '+p.to:'从书架选择'}}</view>
+    <view class="muted">建议保留 {{keep.length?keep:'暂无'}} · 点击 ISBN 填入版册</view>
+    <text class="action" wx:for="{{p.shelf}}" wx:key="*this" data-id="{{item}}" bindtap="pick">{{item}}</text>
+    <view wx:if="{{hits.length}}" class="section-title">与我的在售书相符的公开求书</view>
+    <view wx:for="{{hits}}" wx:key="user">{{item.user}} · {{item.books}}（逐册符合，合购需核预算）</view>
+  </view>
+  <view class="card form-card">
+    <view class="field"><text class="label">教材名称与版册 <text class="required">*</text></text><input placeholder="例如：高等数学（第七版）上册" value="{{title}}" data-field="title" bindinput="onInput" /></view>
+    <view class="field"><text class="label">对应课程</text><input placeholder="可填写课程名称" value="{{course}}" data-field="course" bindinput="onInput" /></view>
+    <view class="field"><text class="label">ISBN（13 位，必填）</text><input placeholder="版权页或条码上的 ISBN" value="{{isbn}}" data-field="isbn" bindinput="onInput" /></view>
+    <view class="field row"><text class="label">教材品相</text><picker range="{{conditions}}" bindchange="chooseCondition"><view class="picker-value">{{condition}} <text>⌄</text></view></picker></view>
+    <view class="field row"><text class="label">交接区域</text><picker range="{{locations}}" value="0" bindchange="chooseLocation"><view class="picker-value">{{location}} <text>⌄</text></view></picker></view>
+    <view class="field last"><text class="label">转让价格 <text class="required">*</text></text><view class="price-input"><text>¥</text><input type="digit" placeholder="输入金额" value="{{price}}" data-field="price" bindinput="onInput" /></view></view>
+  </view>
+  <view class="card">
+    <view class="row">附件完整或无需附件<switch data-field="complete" checked="{{complete}}" bindchange="onInput"/></view>
+    <view class="muted">可交接日期</view>
+    <view class="row"><picker mode="date" value="{{from}}" data-field="from" bindchange="onInput">{{from}}</picker>至<picker mode="date" value="{{to}}" data-field="to" bindchange="onInput">{{to}}</picker></view>
+    <button class="primary-btn" bindtap="submit">上架一册</button>
+  </view>
+  <view class="card">
+    <view class="section-title">我的发布 · {{own.length}} 册</view>
+    <view class="entry" wx:for="{{own}}" wx:key="id">
+      {{item.title}} · ¥{{item.price/100}} · {{item.heldBy?'已占用':item.status}}
+      <view class="muted">{{item.id}} · {{item.isbn}} · {{item.from}} 至 {{item.to}}</view>
+      <view class="muted">{{item.quote}}</view>
+      <block wx:if="{{!item.heldBy && item.status!=='已售'}}">
+        <text class="action" data-id="{{item.id}}" bindtap="status">{{item.status==='在售'?'下架':'上架（缺日期沿用个人时段）'}}</text>
+        <text class="action" wx:if="{{item.status==='在售'}}" data-id="{{item.id}}" bindtap="sold">模拟双方交接</text>
+      </block>
+    </view>
+  </view>
+</view>

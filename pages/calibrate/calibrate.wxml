@@ -1,0 +1,28 @@
+<view class="page">
+  <text class="section-title">校准截图 {{current + 1}} / {{images.length}}</text>
+  <text class="hint">系统自动检测网格。可拖动绿色竖线微调完整星期列的边界。</text>
+  <view class="canvas-wrap">
+    <canvas type="2d" id="calibration" class="canvas" style="width:{{width}}px;height:{{height}}px" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd"></canvas>
+  </view>
+  <view class="row setting">
+    <text class="hint">{{autoStatus}}</text>
+    <text class="choice auto-action" bindtap="autoLocate">{{labelLoading ? '读取标签中…' : '重新定位'}}</text>
+  </view>
+  <text class="hint">表头和时间栏裁片会发送到 DeepSeek 读取标签。识别失败时可手动选择。</text>
+  <view class="card settings">
+    <view class="row setting"><text>第一列是</text><picker disabled="{{labelLoading}}" range="{{dayLabels}}" value="{{firstDay}}" bindchange="changeDay"><text class="choice">{{dayLabels[firstDay]}} ›</text></picker></view>
+    <view class="row setting"><text>完整星期列数</text><picker disabled="{{labelLoading}}" range="{{columnOptions}}" value="{{columnCount - 1}}" bindchange="changeCount"><text class="choice">{{columnCount}} 列 ›</text></picker></view>
+    <text class="hint">列宽按所选范围等分，请检查虚线是否对齐。</text>
+  </view>
+  <view class="card settings">
+    <view class="row setting"><text>校准节次边界</text><switch disabled="{{labelLoading}}" checked="{{rowMode}}" bindchange="toggleRows" color="#17865b" /></view>
+    <block wx:if="{{rowMode}}">
+      <view class="row setting"><text>首条边界对应节次</text><picker disabled="{{labelLoading}}" range="{{periodOptions}}" value="{{firstPeriod - 1}}" bindchange="changePeriod"><text class="choice">第 {{firstPeriod}} 节 ›</text></picker></view>
+      <text class="hint">橙线可拖动微调。也可清除后，从上到下逐条点击节次边界。</text>
+      <view class="row setting"><text class="hint">已选 {{edges.length}} 条边界</text><text class="choice" bindtap="undoEdge">撤销</text><text class="choice" bindtap="clearEdges">清除</text></view>
+    </block>
+    <text wx:else class="hint">未校准时，系统从课程块文字读取节次。截图节次标注清晰时可使用此方式。</text>
+  </view>
+  <text class="error" wx:if="{{error}}">{{error}}</text>
+  <button class="primary-btn next" disabled="{{busy || labelLoading || !ready}}" bindtap="confirmImage">{{busy ? '正在裁切…' : (current + 1 < images.length ? '确认并校准下一张' : '确认并识别')}}</button>
+</view>
